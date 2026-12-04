@@ -64,6 +64,21 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
 .btn:disabled{opacity:.4;cursor:default}
 .hint{font-size:13.5px;color:var(--mute)}
 .empty{padding:30px 0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:-4px 0 14px}
+.rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;background:var(--card)}
+.yn{display:flex;gap:6px}
+.yn button{font:700 14px Archivo,sans-serif;min-width:46px;min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.yn button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.yn button:disabled{cursor:default}
+.row .t{overflow-wrap:anywhere;line-height:1.45;padding-top:8px}
+.row .why{display:block;margin-top:6px;font-size:14.5px;color:var(--ink)}
+.row .sol{font-weight:700;margin-right:4px}
+.row.ok{border-color:var(--green);background:var(--green-soft)}
+.row.bad{border-color:var(--red);background:var(--red-soft)}
+.row.ok .sol{color:var(--green)}.row.bad .sol{color:var(--red)}
+.kind{display:flex;gap:6px;align-items:center}
+.kind select{font:15px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
 @media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding-inline:4px}.chip{flex:none}.score b{font-size:24px}.hint{display:none}.btn{padding:12px 14px;flex:1}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -86,6 +101,7 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
   <div class="wrap">
     <div class="chips" id="chips" role="group" aria-label="Argomenti"></div>
     <div class="modes">
+      <label class="kind">Tipo <select id="kind"><option value="">Tutte</option><option value="vf">Crocette SI/NO (come all'esame)</option><option value="mc">Risposta multipla</option></select></label>
       <label><input type="checkbox" id="onlyWrong"> Solo quelle sbagliate in passato</label>
       <span id="pool"></span>
     </div>
@@ -96,7 +112,7 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
 
 <div class="dock band">
   <div class="wrap">
-    <span class="hint">Tasti 1–4 per rispondere, Invio per andare avanti</span>
+    <span class="hint">Tasti 1–4 per rispondere, Invio per verificare o andare avanti</span>
     <button class="btn ghost" id="restart">Ricomincia</button>
     <button class="btn main" id="next" disabled>Prossima</button>
   </div>
@@ -124,6 +140,7 @@ function renderChips(){
 
 function build(){
   let pool = bank.filter(q => sel.size === 0 || sel.has(q.t));
+  if ($('kind').value) pool = pool.filter(q => q.k === $('kind').value);
   if ($('onlyWrong').checked) pool = pool.filter(q => wrong.has(q.id));
   deck = shuffle(pool.slice());
   ok = 0; no = 0;
@@ -148,6 +165,18 @@ function next(){
       : `<p class="empty">Nessuna domanda con questi filtri.</p>`;
     score(); return;
   }
+  const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span><span>Prove: ${esc(cur.s)}</span></div>
+    <p class="q">${esc(cur.q)}</p>
+    ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}`;
+  if (cur.k === 'vf'){
+    cur.pick = cur.r.map(() => null);
+    $('card').innerHTML = head + `<p class="note">Segna SI o NO su ogni riga: possono essere vere più righe, oppure nessuna.</p>
+    <ol class="rows">${cur.r.map((r, i) => `<li class="row" data-i="${i}"><span class="yn"><button data-v="1" aria-pressed="false">SI</button><button data-v="0" aria-pressed="false">NO</button></span><span class="t">${esc(r[0])}<span class="why" hidden></span></span></li>`).join('')}</ol>
+    <p class="verdict" id="verdict" hidden></p>`;
+    $('next').textContent = 'Verifica'; $('next').disabled = false;
+    score(); return;
+  }
+  $('next').textContent = 'Prossima';
   cur.view = shuffle(cur.o.map((o, i) => ({ text: o[0], why: o[1], right: i === 0 })));
   $('card').innerHTML = `
     <div class="meta"><span class="tag">${esc(cur.t)}</span><span>Prove: ${esc(cur.s)}</span></div>
@@ -155,6 +184,28 @@ function next(){
     ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}
     <ol class="opts">${cur.view.map((o, i) => `<li><button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="t">${esc(o.text)}<span class="why" hidden>${esc(o.why)}</span></span></button></li>`).join('')}</ol>
     <p class="verdict" id="verdict" hidden></p>`;
+  score();
+}
+
+function checkVF(){
+  if (answered || !cur) return;
+  if (cur.pick.some(p => p === null) && !checkVF.warned){ checkVF.warned = true; const v = $('verdict'); v.hidden = false; v.className = 'verdict n'; v.textContent = 'Mancano alcune righe: premi di nuovo Verifica per correggere lo stesso.'; return; }
+  checkVF.warned = false; answered = true;
+  let good = 0;
+  document.querySelectorAll('.row').forEach((row, i) => {
+    const r = cur.r[i], p = cur.pick[i], right = p === r[1];
+    if (right) good++;
+    row.classList.add(right ? 'ok' : 'bad');
+    row.querySelectorAll('button').forEach(b => b.disabled = true);
+    const w = row.querySelector('.why'); w.hidden = false;
+    w.innerHTML = `<span class="sol">${r[1] ? 'SI' : 'NO'}.</span>${esc(r[2])}`;
+  });
+  const all = good === cur.r.length;
+  if (all){ ok++; wrong.delete(cur.id); } else { no++; wrong.add(cur.id); }
+  store.set('prog1-wrong', [...wrong]);
+  const v = $('verdict'); v.hidden = false; v.className = 'verdict ' + (all ? 'y' : 'n');
+  v.textContent = all ? `Tutte giuste (${good}/${cur.r.length}).` : `${good} righe giuste su ${cur.r.length}.`;
+  $('next').textContent = 'Prossima';
   score();
 }
 
@@ -177,7 +228,16 @@ function answer(i){
   score();
 }
 
-$('card').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i); });
+$('card').addEventListener('click', e => {
+  const y = e.target.closest('.yn button');
+  if (y && cur && cur.k === 'vf' && !answered){
+    const row = y.closest('.row'), i = +row.dataset.i;
+    cur.pick[i] = y.dataset.v === '1';
+    row.querySelectorAll('.yn button').forEach(b => b.setAttribute('aria-pressed', b === y));
+    return;
+  }
+  const b = e.target.closest('.opt'); if (b) answer(+b.dataset.i);
+});
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   const t = b.dataset.t;
@@ -185,16 +245,17 @@ $('chips').addEventListener('click', e => {
   renderChips(); build();
 });
 $('onlyWrong').addEventListener('change', build);
-$('next').addEventListener('click', next);
+$('next').addEventListener('click', () => { if (cur && cur.k === 'vf' && !answered) checkVF(); else next(); });
+$('kind').addEventListener('change', build);
 $('restart').addEventListener('click', build);
 document.addEventListener('keydown', e => {
   if (e.target.matches('input')) return;
-  const n = '1234'.indexOf(e.key); if (n >= 0 && cur && n < cur.view.length) answer(n);
-  if (e.key === 'Enter' && answered){ e.preventDefault(); next(); }
+  const n = '1234'.indexOf(e.key); if (n >= 0 && cur && cur.k !== 'vf' && n < cur.view.length) answer(n);
+  if (e.key === 'Enter'){ e.preventDefault(); if (cur && cur.k === 'vf' && !answered) checkVF(); else if (answered) next(); }
 });
 
 fetch('domande.json').then(r => r.json()).then(d => {
-  bank = d.map(q => ({ ...q, id: q.q + '|' + (q.c || '').slice(0, 40) }));
+  bank = d.map(q => ({ ...q, id: q.k + '|' + q.q + '|' + (q.c || '').slice(0, 40) + '|' + q.s }));
   topics = [...new Set(bank.map(q => q.t))];
   renderChips(); build();
 }).catch(() => { $('card').innerHTML = '<p class="empty">Non riesco a caricare le domande. Ricarica la pagina.</p>'; });
