@@ -39,7 +39,9 @@ h1{font:800 clamp(30px,5vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;m
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-bottom:10px}
 .meta .tag{color:var(--blue);font-weight:600}
 .q{font:700 clamp(20px,2.6vw,24px)/1.3 Archivo,sans-serif;letter-spacing:-.01em;margin:0 0 14px}
-code{font:500 .92em/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+code{font:500 .92em/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:normal;word-break:keep-all}
+code.blk{display:block;white-space:pre;overflow-x:auto;max-width:100%;padding:8px 10px;border-radius:8px;font-size:14px}
+.opt .t,.row .t{min-width:0}
 .t>code:only-child,.t>code:first-child:last-of-type{display:inline-block}
 pre code{background:none;border:0;padding:0;font-size:14px}
 pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:0 0 16px}
@@ -90,7 +92,7 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
 .term{border-top:1px solid var(--line);padding-block:14px}
 .term h3{font:700 18px Archivo,sans-serif;margin:0 0 6px;color:var(--blue)}
 .term p{margin:0 0 10px}
-.term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px}
+.term pre{margin:0}
 .kind{display:flex;gap:6px;align-items:center}
 .kind select{font:15px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
 @media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding-inline:4px}.chip{flex:none}.score b{font-size:24px}.hint{display:none}.btn{padding:12px 14px;flex:1}}
@@ -136,7 +138,25 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const pretty = src => {
+  if (src.length < 34 || !/[{;]/.test(src.replace(/;\s*$/, ''))) return src;
+  let out = '', depth = 0, ind = 0, quote = null;
+  const nl = () => { out = out.replace(/\s+$/, ''); out += '\n' + '  '.repeat(ind); };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quote) { out += ch; if (ch === quote && src[i-1] !== '\\') quote = null; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; out += ch; continue; }
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (depth === 0 && ch === '{') { out += '{'; ind++; nl(); continue; }
+    if (depth === 0 && ch === '}') { ind = Math.max(0, ind - 1); nl(); out += '}'; if (src[i+1] && src[i+1] !== ';') nl(); continue; }
+    if (depth === 0 && ch === ';') { out += ';'; if (i < src.length - 1 && src.slice(i+1).trim()) nl(); continue; }
+    if (ch === ' ' && /\n\s*$/.test(out)) continue;
+    out += ch;
+  }
+  return out.replace(/\n\s*\n/g, '\n').trim();
+};
+const rich = s => { const m = /^`([^`]+)`$/.exec(s); return m ? `<code class="blk">${esc(pretty(m[1]))}</code>` : esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); };
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
