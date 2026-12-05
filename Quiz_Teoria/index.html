@@ -165,7 +165,7 @@ function next(){
       : `<p class="empty">Nessuna domanda con questi filtri.</p>`;
     score(); return;
   }
-  const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span><span>Prove: ${esc(cur.s)}</span></div>
+  const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span><span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
     <p class="q">${esc(cur.q)}</p>
     ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}`;
   if (cur.k === 'vf'){
@@ -179,7 +179,7 @@ function next(){
   $('next').textContent = 'Prossima';
   cur.view = shuffle(cur.o.map((o, i) => ({ text: o[0], why: o[1], right: i === 0 })));
   $('card').innerHTML = `
-    <div class="meta"><span class="tag">${esc(cur.t)}</span><span>Prove: ${esc(cur.s)}</span></div>
+    <div class="meta"><span class="tag">${esc(cur.t)}</span><span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
     <p class="q">${esc(cur.q)}</p>
     ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}
     <ol class="opts">${cur.view.map((o, i) => `<li><button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="t">${esc(o.text)}<span class="why" hidden>${esc(o.why)}</span></span></button></li>`).join('')}</ol>
