@@ -13,7 +13,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;font-feature-settings:"calt" 0,"liga" 0;overflow-x:clip;margin:0}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{background:var(--blue);color:#fff;padding-block:22px 18px;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
 :root[data-theme=dark] header{color:#0e1220}
@@ -80,6 +80,17 @@ pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-r
 .row.ok{border-color:var(--green);background:var(--green-soft)}
 .row.bad{border-color:var(--red);background:var(--red-soft)}
 .row.ok .sol{color:var(--green)}.row.bad .sol{color:var(--red)}
+.info{font:700 14px Archivo,sans-serif;color:var(--blue);background:var(--blue-soft);border:1px solid var(--blue);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 0 0}
+.modal{background:var(--bg);color:var(--ink);width:min(760px,100%);max-height:88svh;overflow:auto;border-radius:16px 16px 0 0;padding:20px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+@media(min-width:700px){.ov{align-items:center}.modal{border-radius:16px;max-height:84vh}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-20px;background:var(--bg);padding-block:6px 10px;margin-top:-6px}
+.mhead h2{font:800 24px Archivo,sans-serif;margin:0}
+.close{font:700 15px Archivo,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+.term{border-top:1px solid var(--line);padding-block:14px}
+.term h3{font:700 18px Archivo,sans-serif;margin:0 0 6px;color:var(--blue)}
+.term p{margin:0 0 10px}
+.term pre{margin:0}
 .kind{display:flex;gap:6px;align-items:center}
 .kind select{font:15px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
 @media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding-inline:4px}.chip{flex:none}.score b{font-size:24px}.hint{display:none}.btn{padding:12px 14px;flex:1}}
@@ -130,7 +141,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
-let bank = [], topics = [], sel = new Set(), deck = [], cur = null, answered = false, ok = 0, no = 0;
+let gloss = {}, bank = [], topics = [], sel = new Set(), deck = [], cur = null, answered = false, ok = 0, no = 0;
 let wrong = new Set(store.get('prog1-wrong', []));
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -169,7 +180,7 @@ function next(){
       : `<p class="empty">Nessuna domanda con questi filtri.</p>`;
     score(); return;
   }
-  const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span><span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
+  const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span>${(cur.g||[]).length ? `<button class="info" id="infoBtn" aria-haspopup="dialog">Info · ${cur.g.length}</button>` : ''}<span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
     <p class="q">${rich(cur.q)}</p>
     ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}`;
   if (cur.k === 'vf'){
@@ -182,10 +193,7 @@ function next(){
   }
   $('next').textContent = 'Prossima';
   cur.view = shuffle(cur.o.map((o, i) => ({ text: o[0], why: o[1], right: i === 0 })));
-  $('card').innerHTML = `
-    <div class="meta"><span class="tag">${esc(cur.t)}</span><span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
-    <p class="q">${rich(cur.q)}</p>
-    ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}
+  $('card').innerHTML = head + `
     <ol class="opts">${cur.view.map((o, i) => `<li><button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span class="t">${rich(o.text)}<span class="why" hidden>${rich(o.why)}</span></span></button></li>`).join('')}</ol>
     <p class="verdict" id="verdict" hidden></p>`;
   score();
@@ -232,6 +240,21 @@ function answer(i){
   score();
 }
 
+function openInfo(){
+  if (!cur || !cur.g) return;
+  const items = cur.g.filter(k => gloss[k]).map(k => { const g = gloss[k];
+    return `<section class="term"><h3>${esc(g.t)}</h3><p>${rich(g.e)}</p>${g.c ? `<pre><code>${esc(g.c)}</code></pre>` : ''}</section>`; }).join('');
+  const ov = document.createElement('div');
+  ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mhead"><h2 id="mt">Concetti usati</h2><button class="close" id="closeInfo">Chiudi</button></div>${items}</div>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  $('closeInfo').focus();
+}
+function closeInfo(){ const ov = $('ov'); if (ov){ ov.remove(); document.body.style.overflow = ''; } }
+document.addEventListener('click', e => {
+  if (e.target.id === 'infoBtn') openInfo();
+  else if (e.target.id === 'closeInfo' || e.target.id === 'ov') closeInfo();
+});
 $('card').addEventListener('click', e => {
   const y = e.target.closest('.yn button');
   if (y && cur && cur.k === 'vf' && !answered){
@@ -253,11 +276,14 @@ $('next').addEventListener('click', () => { if (cur && cur.k === 'vf' && !answer
 $('kind').addEventListener('change', build);
 $('restart').addEventListener('click', build);
 document.addEventListener('keydown', e => {
-  if (e.target.matches('input')) return;
+  if (e.key === 'Escape') { closeInfo(); return; }
+  if ($('ov')) return;
+  if (e.target.matches('input, select')) return;
   const n = '1234'.indexOf(e.key); if (n >= 0 && cur && cur.k !== 'vf' && n < cur.view.length) answer(n);
   if (e.key === 'Enter'){ e.preventDefault(); if (cur && cur.k === 'vf' && !answered) checkVF(); else if (answered) next(); }
 });
 
+fetch('glossario.json').then(r => r.json()).then(g => { gloss = g; }).catch(() => {});
 fetch('domande.json').then(r => r.json()).then(d => {
   bank = d.map(q => ({ ...q, id: q.k + '|' + q.q + '|' + (q.c || '').slice(0, 40) + '|' + q.s }));
   topics = [...new Set(bank.map(q => q.t))];
