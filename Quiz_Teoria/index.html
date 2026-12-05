@@ -38,6 +38,8 @@ h1{font:800 clamp(30px,5vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;m
 .card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:clamp(18px,3vw,30px);margin-bottom:110px}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-bottom:10px}
 .meta .tag{color:var(--blue);font-weight:600}
+.prova{border-left:3px solid var(--blue);background:var(--code);padding:8px 12px;margin:0 0 14px;font-size:15px;line-height:1.45;border-radius:0 8px 8px 0}
+.prova b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:3px}
 .q{font:700 clamp(20px,2.6vw,24px)/1.3 Archivo,sans-serif;letter-spacing:-.01em;margin:0 0 14px}
 code{font:500 .92em/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:normal;word-break:keep-all}
 code.blk{display:block;white-space:pre;overflow-x:auto;max-width:100%;padding:8px 10px;border-radius:8px;font-size:14px}
@@ -201,6 +203,7 @@ function next(){
     score(); return;
   }
   const head = `<div class="meta"><span class="tag">${esc(cur.t)}</span>${(cur.g||[]).length ? `<button class="info" id="infoBtn" aria-haspopup="dialog">Info · ${cur.g.length}</button>` : ''}<span>${cur.s === 'ripasso' ? 'Domanda di ripasso (non d\'esame)' : 'Prove: ' + esc(cur.s)}</span></div>
+    ${cur.p ? `<div class="prova"><b>Testo della prova</b>${esc(cur.p)}</div>` : ''}
     <p class="q">${rich(cur.q)}</p>
     ${cur.c ? `<pre><code>${esc(cur.c)}</code></pre>` : ''}`;
   if (cur.k === 'vf'){
