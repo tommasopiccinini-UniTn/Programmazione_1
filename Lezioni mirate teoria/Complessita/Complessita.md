@@ -1,320 +1,376 @@
 # Complessità computazionale — Programmazione 1
 
-Appunti per la seconda prova teorica, limitati agli argomenti di complessità individuati nel [piano di studio](../../Piano_Studio_Provetta2/README.md) e ai collegamenti verificabili nella lezione 8.1 sulla ricorsione. Le spiegazioni e gli esempi svolti sono rielaborazioni didattiche, non trascrizioni delle slide. Il contenuto integrale dei PDF 11.1, 11.3, 13.1 ed E23 non è stato verificato direttamente: il piano di studio è la fonte indiretta per questi argomenti.
+Solo quello che c'è nelle slide del prof. Riccardi:
+- 11.1 Ricerca
+- 11.3 Ordinamento
+- 12.1 Alberi binari di ricerca
+- 10.1 Stack
+- esercitazione 13.1 Esercizi Complessità ABR
 
-## 1. Che cosa si misura
+## 1. Che cos'è T(n)
 
-La complessità temporale descrive come cresce il costo di un algoritmo al crescere della dimensione del problema. Non misura direttamente i secondi di esecuzione: si considera il numero di operazioni elementari secondo un modello di costo.
+**T(n)** è il numero di passi (istruzioni) che un algoritmo esegue, in funzione della taglia **n** dell'input. Si possono misurare anche altre risorse, come la memoria.
 
-| Simbolo | Significato |
-|---|---|
-| $N$ | Dimensione del problema, per esempio numero di elementi dell'array |
-| $T(N)$ | Funzione di costo temporale |
-| $f(N)$ | Funzione usata per descrivere la crescita |
-| $c,c_1,c_2$ | Costanti positive indipendenti da N |
-| $n_0$ | Soglia a partire dalla quale vale una disuguaglianza |
-| $\forall$ | Per ogni |
-| $\exists$ | Esiste |
-| $\in$ | Appartiene |
-| $\log_2 N$ | Logaritmo in base 2 |
-| $\sum$ | Sommatoria |
+- Lo stesso problema può essere risolto da algoritmi diversi, e ognuno ha la sua T(n).
+- **Complessità di un problema** = la T(n) del miglior algoritmo che lo risolve.
 
-Per esempio, $T(N)=3N+5$ descrive tre operazioni per elemento e cinque operazioni indipendenti da N. Per N grande il comportamento è lineare.
+**Perché conta più l'algoritmo del computer** (esempio delle slide, ordinare n = 10⁶ numeri):
 
-## 2. Notazioni asintotiche
-
-### O grande: limite superiore
-
-$T(N)\in O(f(N))$ se esistono $c>0$ e $n_0$ tali che, per ogni $N\ge n_0$:
-
-$$0\le T(N)\le c f(N).$$
-
-Significa che T non cresce più velocemente di f, a meno di un fattore costante.
-
-Esempio: $T(N)=3N+5$. Scegliendo $c=4$, $n_0=5$:
-
-$$3N+5\le4N\iff N\ge5.$$
-
-Quindi $T(N)\in O(N)$.
-
-### Omega grande: limite inferiore
-
-$T(N)\in\Omega(f(N))$ se esistono $c>0$ e $n_0$ tali che, per ogni $N\ge n_0$:
-
-$$0\le c f(N)\le T(N).$$
-
-Significa che T cresce almeno quanto f, a meno di un fattore costante.
-
-Per $T(N)=3N+5$, scegliendo $c=3$ e $n_0=1$, si ha $3N\le3N+5$. Quindi $T(N)\in\Omega(N)$.
-
-### Theta grande: limite stretto
-
-$T(N)\in\Theta(f(N))$ se esistono $c_1,c_2>0$ e $n_0$ tali che, per ogni $N\ge n_0$:
-
-$$0\le c_1 f(N)\le T(N)\le c_2 f(N).$$
-
-T e f crescono allo stesso ordine. Nell'esempio:
-
-$$3N\le3N+5\le4N\quad(N\ge5).$$
-
-Dunque $T(N)\in\Theta(N)$.
-
-| Notazione | Significato |
-|---|---|
-| O | Cresce al massimo quanto |
-| Ω | Cresce almeno quanto |
-| Θ | Cresce allo stesso ordine |
-
-Una funzione lineare è anche O(N²): è un limite superiore valido ma meno preciso. Non è invece Θ(N²).
-
-## 3. Ordine di crescita
-
-Per un polinomio di costo si conserva il termine dominante e si elimina il suo coefficiente costante.
-
-Esempio: $5N^3+8N^2+20N+100\in\Theta(N^3)$.
-
-Ordine crescente asintotico:
-
-$$1,\quad\log N,\quad N,\quad N\log N,\quad N^2,\quad N^3,\quad 2^N.$$
-
-| Costo | Classe |
-|---|---|
-| 25 | Θ(1), costante |
-| 3N+100 | Θ(N), lineare |
-| N²+7N+9 | Θ(N²), quadratica |
-| 4 log₂ N+8 | Θ(log N), logaritmica |
-| N log N+3N | Θ(N log N) |
-| 2ᴺ+N³ | Θ(2ᴺ), esponenziale |
-
-## 4. Analisi di codice iterativo
-
-Si assumono assegnazioni, confronti, operazioni aritmetiche semplici e accessi a un elemento di array a costo costante. Gli esempi seguenti servono a spiegare gli argomenti indicati nel piano di studio.
-
-### Costo costante
-
-```c
-for (int i = 0; i < 100; i++)
-    x++;
-```
-
-100 iterazioni indipendenti da N: Θ(1).
-
-### Costo lineare
-
-```c
-for (int i = 0; i < n; i++)
-    x++;
-```
-
-Inizializzazione: 1; controllo: N+1; incremento: N; corpo: N. Se ognuna di queste voci costa una unità, T(N)=3N+2, quindi Θ(N).
-
-Due cicli consecutivi di N iterazioni ciascuno hanno costo 2N, quindi Θ(N), non Θ(N²).
-
-### Cicli annidati
-
-```c
-for (int i = 0; i < n; i++)
-    for (int j = 0; j < n; j++)
-        x++;
-```
-
-Per ogni iterazione esterna si eseguono N iterazioni interne. Il corpo è eseguito N² volte: Θ(N²).
-
-Se il limite interno dipende da i, bisogna sommare le iterazioni effettive:
-
-```c
-for (int i = 0; i < n; i++)
-    for (int j = 0; j < i; j++)
-        x++;
-```
-
-Per N=5 si hanno 0+1+2+3+4=10 esecuzioni. In generale:
-
-$$\sum_{i=0}^{N-1} i=\frac{N(N-1)}2\in\Theta(N^2).$$
-
-Questo è un esempio esplicativo dei cicli annidati, non una tipologia di domanda di cui sia stata verificata separatamente la frequenza.
-
-### Costo logaritmico
-
-```c
-while (n > 1)
-    n = n / 2;
-```
-
-Per N=16: 16 → 8 → 4 → 2 → 1, quattro iterazioni. Se N è una potenza di 2, dopo k dimezzamenti N/2^k=1, quindi k=log₂ N. Complessità Θ(log N).
-
-Un ciclo esterno lineare e uno interno logaritmico indipendente hanno costo Θ(N log N).
-
-## 5. Caso migliore e peggiore
-
-```c
-int cerca(int a[], int n, int x) {
-    for (int i = 0; i < n; i++)
-        if (a[i] == x)
-            return i;
-    return -1;
-}
-```
-
-Contando i confronti con x:
-
-- Caso migliore: x è il primo elemento, T_best(N)=1.
-- Caso peggiore: x è l'ultimo o è assente, T_worst(N)=N.
-
-**Non confondere il caso analizzato con il simbolo asintotico.** O è un limite superiore, Ω un limite inferiore, Θ un limite stretto. Si possono applicare tutti e tre a ciascuna funzione di costo.
-
-| Caso | O | Ω | Θ |
-|---|---|---|---|
-| Migliore | O(1) | Ω(1) | Θ(1) |
-| Peggiore | O(N) | Ω(N) | Θ(N) |
-
-Si usa spesso O per il caso peggiore perché interessa un limite superiore al costo nel caso più sfavorevole; non è la definizione di O.
-
-## 6. Ricorsione ed equazioni di ricorrenza
-
-La ricorsione risolve un problema mediante sottoproblemi più piccoli. La lezione 8.1 (slide 37 e 45–56) distingue il caso base, risolto direttamente, dal caso induttivo, che usa le soluzioni di istanze più piccole.
-
-Una ricorrenza esprime il costo T(N) attraverso il costo delle chiamate ricorsive e il lavoro svolto localmente.
-
-```c
-int f(int n) {
-    if (n <= 1) return 1;
-    return 2 * f(n / 2);
-}
-```
-
-C'è una sola chiamata su N/2, più lavoro costante: T(N)=T(N/2)+c. Il 2 davanti al risultato della chiamata è una moltiplicazione, non una seconda chiamata.
-
-Per gli esempi seguenti si assume N potenza di 2 e T(1)=1.
-
-### 6.1 T(N)=T(N/2)+2
-
-Schema riportato nel piano di studio per la seconda prova del 19/12/2025.
-
-```text
-T(16)   costo locale 2
-  |
-T(8)    costo locale 2
-  |
-T(4)    costo locale 2
-  |
-T(2)    costo locale 2
-  |
-T(1)    costo base   1
-```
-
-Espansione:
-
-$$T(N)=T(N/2)+2=T(N/4)+4=T(N/8)+6.$$
-
-Dopo k espansioni:
-
-$$T(N)=T(N/2^k)+2k.$$
-
-Il caso base si raggiunge per N/2^k=1, dunque k=log₂ N.
-
-$$T(N)=1+2\log_2N\in\Theta(\log N).$$
-
-### 6.2 T(N)=T(N/2)+N
-
-Una chiamata per livello, ma il costo locale è proporzionale alla dimensione corrente.
-
-```text
-T(16)   costo 16
-  |
-T(8)    costo 8
-  |
-T(4)    costo 4
-  |
-T(2)    costo 2
-  |
-T(1)    costo 1
-```
-
-$$T(N)=N+N/2+N/4+\dots+1=2N-1.$$
-
-Quindi Θ(N), non Θ(log N). Il numero dei livelli da solo non determina il costo.
-
-### 6.3 T(N)=2T(N/2)+N
-
-Schema tipico del Merge Sort: due sottoproblemi di metà dimensione e lavoro lineare per combinarli.
-
-```text
-               8                costo livello: 8
-             /   \
-            4     4             costo livello: 8
-           / \   / \
-          2   2 2   2           costo livello: 8
-         /\  /\ /\  /\
-         1 1 1 1 1 1 1 1        costo livello: 8
-```
-
-| Livello k | Nodi | Costo per nodo | Totale |
-|---|---|---|---|
-| 0 | 1 | N | N |
-| 1 | 2 | N/2 | N |
-| 2 | 4 | N/4 | N |
-| k | 2^k | N/2^k | N |
-
-Il costo per livello è N. I livelli sono log₂ N+1 includendo le foglie.
-
-$$T(N)=N(\log_2 N+1)\in\Theta(N\log N).$$
-
-### 6.4 Ricorsione su N-1: potenza e Torri di Hanoi
-
-Una funzione per la potenza con una chiamata su n-1 (esponente non negativo):
-
-```c
-int pot(int m, int n) {
-    if (n == 0) return 1;
-    return m * pot(m, n - 1);
-}
-```
-
-T(N)=T(N-1)+c, con N esponente: Θ(N), assumendo costo costante delle operazioni.
-
-Nelle Torri di Hanoi, trattate nella lezione 8.1, slide 45–54, il problema di N dischi richiede due sottoproblemi da N-1 dischi e una mossa aggiuntiva. Contando le mosse:
-
-$$T(1)=1,\qquad T(N)=2T(N-1)+1.$$
-
-Per N=1,2,3,4 si ottengono rispettivamente 1,3,7,15 mosse. In generale T(N)=2^N-1, quindi Θ(2^N).
-
-La lezione 8.1 richiama inoltre l'impatto delle chiamate ricorsive sui tempi e sull'occupazione dello stack: una chiamata dispone di un proprio ambiente di esecuzione, che viene rimosso quando termina.
-
-## 7. Ricerca e ordinamento
-
-Il piano di studio individua ricerca sequenziale, ricerca binaria e ordinamenti come argomenti pertinenti. La tabella riassume i costi delle implementazioni standard, non pretende di riprodurre le singole implementazioni del professore.
-
-| Algoritmo | Migliore | Peggiore |
+| | Computer A | Computer B |
 |---|---|---|
-| Ricerca sequenziale | Θ(1) | Θ(N) |
-| Ricerca binaria | Θ(1) | Θ(log N) |
-| Insertion Sort | Θ(N) | Θ(N²) |
-| Selection Sort | Θ(N²) | Θ(N²) |
-| Bubble Sort con arresto anticipato | Θ(N) | Θ(N²) |
-| Merge Sort standard | Θ(N log N) | Θ(N log N) |
-| Ricerca in lista | Θ(1) | Θ(N) |
-| Ricerca in ABR | Θ(1) | Θ(N) |
-| Visita completa di un albero | Θ(N) | Θ(N) |
+| Istruzioni al secondo | 10⁹ (100 volte più veloce) | 10⁷ |
+| Algoritmo | 2n² | 50 n log₂n |
+| Tempo | 2·10¹² / 10⁹ = **2000 s** | 50·10⁶·20 / 10⁷ ≈ **100 s** |
 
-La ricerca binaria richiede dati ordinati: confronta con l'elemento centrale e dimezza l'intervallo. Insertion Sort inserisce ogni elemento nella parte già ordinata; nel caso peggiore deve attraversarla, producendo un costo quadratico. Merge Sort divide in due, ordina ricorsivamente e fonde le metà in tempo lineare.
+B è 100 volte più lento ma finisce prima, perché n log n cresce molto meno di n².
 
-Per gli alberi binari di ricerca il costo di una ricerca dipende dall'altezza: al massimo h+1 nodi visitati. Un albero bilanciato ha altezza Θ(log N); un albero degenerato può avere altezza N-1. Non è quindi corretto attribuire indistintamente costo logaritmico a tutti gli ABR.
+**Cosa conta in T(n):**
+- l'andamento per n grande;
+- i termini che crescono più in fretta;
+- le costanti sono irrilevanti.
 
-## 8. Metodo di risoluzione
+Esempio delle slide: T(n) = 1 + n + n² + log n. Per n grande conta solo n².
 
-1. Identificare N.
-2. Specificare, quando necessario, il caso migliore o peggiore.
-3. Contare le operazioni o le iterazioni effettive.
-4. Per le funzioni ricorsive, distinguere numero di chiamate, dimensione dei sottoproblemi e costo locale.
-5. Individuare il caso base e il numero di livelli.
-6. Sommare i costi di tutti i livelli.
-7. Indicare il limite asintotico richiesto, motivandolo.
+## 2. Classi di complessità
 
-## Fonti e priorità
+Dalla più bassa alla più alta, a meno di costanti:
 
-- [Piano di studio seconda provetta](../../Piano_Studio_Provetta2/README.md): complessità riportata in 38/62 prove complessive, 15/22 recenti, 2/2 seconde provette. Sono frequenze riferite dal piano, non ricalcolate.
-- [8.1 Programmazione ricorsiva](../../Lezioni/8.1%20ProgrammazioneRicorsiva.pdf): caso base e induttivo, Torri di Hanoi, chiamate e stack.
-- [11.1 Ricerca](../../Lezioni/11.1%20Ricerca.pdf), [11.3 Ordinamento](../../Lezioni/11.3%20Ordinamento.pdf), [12.1 Alberi binari](../../Lezioni/12.1%20AlberiBinariRIcerca.pdf), [13.1 Esercizi complessità ABR](../../Esercitazioni/13.1%20Esercizi-ComplessitaABR.pdf), [E23 Ripasso seconda provetta](../../Esercitazioni/E23%20EsameTeoricoProvetta2.pdf): riferimenti individuati nel repository e nel piano, non verificati integralmente.
+| Classe | Funzioni |
+|---|---|
+| bassa | 1, log n, n |
+| media | n log n, n², n³ |
+| alta | 2ⁿ e oltre |
 
-Sono esclusi gli approfondimenti non confermati dal materiale consultato: metodo dei limiti, o piccolo, omega piccolo, proprietà formali di transitività/simmetria/dualità, dimostrazione del cambio di base, tabella generale delle sommatorie e analisi asintotica separata dello spazio. Nessun quiz o esercizio di verifica.
+**1 (costante)**: il costo non dipende da n, ma da una costante C.
+
+## 3. Caso peggiore, medio, migliore
+
+Due input della **stessa taglia** possono richiedere tempi diversi.
+
+Esempio: cercare 12, 9 e 8 in `[12 0 2 9 4 2 8]` richiede rispettivamente 1, 4 e 7 confronti.
+
+Per questo si distinguono tre casi:
+- **caso peggiore**: l'input più sfavorevole;
+- **caso medio**: la stima su un campione di input statisticamente rappresentativo;
+- **caso migliore**: l'input più favorevole.
+
+## 4. Notazioni O, Ω, Θ
+
+Approssimano una T(n) dall'alto, dal basso o "all'incirca".
+
+**O grande, limite superiore.** f(n) = O(g(n)) se esistono una costante c > 0 e un n₀ tali che f(n) ≤ c·g(n) per ogni n ≥ n₀ ("a destra di n₀").
+- Si legge "f è o grande di g".
+- O(g) è un *limite superiore asintotico* della complessità.
+
+Esempio delle slide: f(n) = 2n² + 5n + 5 = O(n²), perché 2n² + 5n + 5 ≤ 3n² per n > 7 (c = 3).
+
+**Ω, limite inferiore.** f(n) = Ω(g(n)) se esistono c > 0 e n₀ tali che f(n) ≥ c·g(n) per ogni n ≥ n₀.
+- Ω(g) è un *limite inferiore asintotico*.
+
+**Θ, limite stretto.** f(n) = Θ(g(n)) se esistono c₁, c₂ > 0 e n₀ tali che c₁·g(n) ≤ f(n) ≤ c₂·g(n) per ogni n ≥ n₀.
+- Θ limita f sia sopra sia sotto: "l'esecuzione non è più veloce di… e non è più lenta di…".
+- Non è un'uguaglianza ma un "è più o meno come".
+
+Esempio delle slide: T(n) = a + bn + cn² è Θ(n²), perché sta tra c₁n² e c₂n² per n > n₀.
+
+**Non confondere le due cose:**
+- **caso peggiore, medio e migliore** dicono *quale input* si considera;
+- **O, Ω e Θ** dicono *come si approssima* la T(n) di quel caso.
+
+### Esempi delle slide
+
+| Operazione | Complessità |
+|---|---|
+| push in uno stack, qualsiasi caso | Θ(1) |
+| inserimento in una coda FIFO con array circolare, qualsiasi caso | Θ(1) |
+| ricerca sequenziale in array non ordinato, caso peggiore | Θ(n) |
+| ricerca sequenziale in array non ordinato, caso medio | Θ(n) |
+
+Lo stack (10.1) ha push e pop a tempo costante sia con l'array sia con la lista concatenata: il numero di istruzioni non dipende dalla dimensione dello stack.
+
+## 5. Quanto n si riesce a gestire
+
+Se un computer esegue X operazioni al secondo, il massimo n gestibile si trova risolvendo T(n) = X:
+
+| T(n) \ X | 2³⁰ | 2³⁶ | 2⁴² | 2⁴⁸ |
+|---|---|---|---|---|
+| n | 2³⁰ | 2³⁶ | 2⁴² | 2⁴⁸ |
+| n² | 2¹⁵ | 2¹⁸ | 2²¹ | 2²⁴ |
+| 2ⁿ | 30 | 36 | 42 | 48 |
+| n! | 12 | 14 | 15 | 17 |
+| nⁿ | 9 | 10 | 11 | 13 |
+
+Con un algoritmo esponenziale, un computer 2¹⁸ volte più veloce sposta n solo da 30 a 48.
+
+Fibonacci ricorsivo sta vicino alla riga 2ⁿ: è Θ(φⁿ) con φ ≈ 1,618 (vedi §10).
+
+## 6. Ricerca
+
+### Ricerca sequenziale, array non ordinato
+
+Confronta la chiave con ogni elemento, uno alla volta.
+
+| Caso | Confronti | Esempio, cercando in `21 3 15 6 7 11 5 18` |
+|---|---|---|
+| migliore | 1 | 21, il primo |
+| medio | n/2 | 6, a metà |
+| peggiore | n | 18, l'ultimo, oppure un valore assente |
+
+Se vanno restituite **tutte** le occorrenze, l'array va scorso per intero.
+
+**Variante con sentinella.** Si mette la chiave in fondo all'array (`item[count] = key`), così il ciclo non deve più controllare `t < count`:
+
+```c
+for (t = 0; key != item[t]; ++t);
+```
+
+- Si fa 1 confronto per elemento invece di 2.
+- Si risparmia solo sulla costante: casi peggiore, medio e migliore restano uguali.
+
+### Ricerca sequenziale, array ordinato
+
+Ci si ferma appena l'elemento corrente è **più grande** della chiave, perché da lì in poi non può esserci.
+
+```c
+while (t < count && key >= item[t]) {
+    if (key == item[t]) return t;
+    t++;
+}
+return -1;
+```
+
+### Ricerca binaria (dicotomica)
+
+Funziona solo su un array **ordinato** con accesso casuale, come cercare una parola nel dizionario.
+
+- Si confronta la chiave con l'elemento centrale, `mid = (bottom + top) / 2`.
+- Se la chiave è minore si scarta la metà destra (`top = mid - 1`), se è maggiore la sinistra (`bottom = mid + 1`).
+
+| Caso | Confronti |
+|---|---|
+| migliore | 1 (la chiave è al centro) |
+| medio | log₂n |
+| peggiore | log₂n |
+
+## 7. Insertion Sort: calcolo diretto di T(n)
+
+Funziona come ordinare le carte in mano: si prende una carta alla volta e la si inserisce al posto giusto tra quelle già ordinate, confrontandola da destra verso sinistra.
+
+```c
+InsertionSort(A) {
+    n = DimensioneArray(A);
+    for (j = 1; j < n; j++) {                 // c1 · n
+        x = A[j];                             // c2 · (n-1)
+        i = j - 1;                            // c3 · (n-1)
+        while (i >= 0 && x < A[i]) {          // c4 · Σ tj
+            A[i+1] = A[i];                    // c5 · Σ (tj - 1)
+            i = i - 1;                        // c6 · Σ (tj - 1)
+        }
+        A[i+1] = x;                           // c7 · (n-1)
+    }
+}
+```
+
+**Il metodo:**
+- ogni riga ha un costo costante cᵢ, moltiplicato per il numero di volte che viene eseguita;
+- **tⱼ** è il numero di volte che si valuta la condizione del while per un certo j, cioè quanti confronti servono per inserire la carta j.
+
+T(n) = c₁n + c₂(n−1) + c₃(n−1) + c₄Σtⱼ + c₅Σ(tⱼ−1) + c₆Σ(tⱼ−1) + c₇(n−1)
+
+**Caso migliore: tⱼ = 1.**
+- L'array è già ordinato e il while fallisce subito.
+- Tutte le somme diventano n−1, quindi T(n) = a·n + b, **lineare**.
+
+**Caso peggiore: tⱼ = j.**
+- L'array è ordinato al contrario, per esempio `8 7 6 5 4 3 2 1`, e ogni carta va spostata fino in fondo.
+- Servono le due somme (j da 2 a n):
+  - Σ j = n(n+1)/2 − 1
+  - Σ (j−1) = n(n−1)/2
+- Quindi T(n) = a·n² + b·n + c, cioè **Θ(n²)**.
+
+**Caso medio: tⱼ = (j+1)/2.** In media ogni carta va inserita a metà. Si ottiene ancora un polinomio di grado 2, quindi **Θ(n²)**.
+
+**Teorema.** Ogni algoritmo di ordinamento che:
+- lavora **sul posto** (un unico array), e
+- confronta e scambia solo elementi **consecutivi**
+
+costa **Ω(n²)** nel caso peggiore. Per fare meglio bisogna scambiare elementi lontani tra loro, come fa Merge Sort.
+
+## 8. Due esercizi di calcolo diretto (13.1)
+
+### Matrice simmetrica
+
+```c
+int sim = 1, i = 0, j = 0;
+while (i < n && sim == 1) {
+    j = i + 1;
+    while (j < n && sim == 1) {
+        if (matquadra[i][j] != matquadra[j][i]) sim = 0;
+        j++;
+    }
+    i++;
+}
+```
+
+**Caso migliore: Θ(1).** Succede quando matquadra[0][1] ≠ matquadra[1][0]: si esce subito.
+
+**Caso peggiore: Θ(n²).** Succede quando la matrice è simmetrica, oppure quando l'unica differenza è all'ultima coppia (i = n−2, j = n−1).
+- Il ciclo interno fa (n−1) + (n−2) + … + 1 = n(n−1)/2 giri.
+- Si trascurano i termini lineari e si raccolgono le costanti cᵢ in una sola c.
+
+### Selection Sort
+
+- Si cerca il minimo di tutto l'array e lo si mette in prima posizione.
+- Poi si cerca il minimo dei restanti n−1 e lo si mette in seconda posizione.
+- Si continua così fino agli ultimi due elementi.
+
+È un algoritmo semplice ma inefficiente. La ricerca del minimo scorre sempre tutto il pezzo rimasto, qualunque sia l'input: (n−1) + (n−2) + … + 1 confronti, quindi **Θ(n²) sia nel caso migliore sia nel caso peggiore**.
+
+## 9. Merge Sort ed equazioni di ricorrenza
+
+### Divide et impera
+
+1. **Divide**: si divide la sequenza di n elementi in due da n/2.
+2. **Impera**: si ordinano le due metà ricorsivamente.
+3. **Combina**: si fondono (merge) le due metà ordinate.
+
+Per un algoritmo divide et impera vale in generale:
+
+```
+T(n) = Θ(1)                       se n ≤ n₀  (caso base)
+T(n) = a·T(n/b) + D(n) + C(n)     se n > n₀
+```
+
+- a = numero di sottoproblemi;
+- n/b = dimensione di ogni sottoproblema;
+- D(n) = costo per dividere;
+- C(n) = costo per combinare.
+
+Nel Merge Sort:
+- a = b = 2;
+- D(n) = Θ(1) (calcolare la metà);
+- C(n) = Θ(n), perché merge su n elementi è lineare.
+
+Quindi **T(n) = 2T(n/2) + Θ(n)**.
+
+### Metodo dell'albero di ricorsione
+
+Si assume n potenza di 2. I passi sono quattro:
+1. il numero di **foglie**;
+2. il numero di **livelli**;
+3. il costo di **ciascun livello** (la somma dei suoi nodi);
+4. la **somma** dei costi di tutti i livelli.
+
+```
+              cn                     → cn
+         cn/2     cn/2               → cn
+      cn/4 cn/4 cn/4 cn/4            → cn
+       c  c  c  c ... c  c           → cn   (n foglie)
+```
+
+- **Foglie:** n (con n = 2 sono 2, con n = 4 sono 4, …).
+- **Livelli:** log₂n + 1. Si dimostra per induzione:
+  - con n = 1 c'è 1 livello;
+  - passando da n = 2ⁱ a 2ⁱ⁺¹ si aggiunge un livello.
+- **Costo per livello:** il livello i ha 2ⁱ nodi da c·n/2ⁱ, quindi costa sempre cn.
+- **Totale:** T(n) = cn(log n + 1) = cn log n + cn = **Θ(n log n)**.
+
+### Esercizi delle slide con l'albero di ricorsione
+
+| Ricorrenza | Costo dei livelli | Risultato |
+|---|---|---|
+| 2T(n/2) + 1 | 1, 2, 4, …, n: serie geometrica di ragione 2 | 2n − 1 = **Θ(n)** |
+| 2T(n/2) + 2 | 2, 4, 8, …: serie geometrica di ragione 2 | 4n − 2 = **Θ(n)** |
+| 4T(n/2) + n | n, 2n, 4n, …, n² (foglie: 4^(log n) = n²) | **Θ(n²)** |
+| 3T(n/2) + n² | n², (3/4)n², (3/4)²n², … | **Θ(n²)** |
+| 3T(n/4) + cn² | cn², (3/16)cn², (3/16)²cn², … | **O(n²)** |
+
+**Come si leggono:**
+- **4T(n/2) + n**:
+  - il nodo radice costa n;
+  - al livello 1 ci sono 4 nodi da n/2, quindi 2n;
+  - al livello 2 ci sono 16 nodi da n/4, quindi 4n.
+
+  Il costo **cresce** di livello in livello e domina l'ultimo, cioè le foglie: 4^(log₂n) = n^(log₂4) = n². La somma 2ⁱ·n è una serie geometrica che vale circa n², quindi Θ(n²).
+- **3T(n/2) + n²**:
+  - il livello 1 ha 3 nodi da (n/2)² = n²/4, quindi (3/4)n²;
+  - il costo **cala** a ogni livello, con ragione q = 3/4 < 1.
+
+  La serie converge: Σqⁱ ≤ 1/(1−q) = 4, quindi T(n) ≤ 4n², e domina il primo livello: Θ(n²).
+- **3T(n/4) + cn²**:
+  - il livello 1 ha 3 nodi da c(n/4)², quindi (3/16)cn²;
+  - la ragione è 3/16 < 1, quindi la serie converge: T(n) ≤ (16/13)cn² + Θ(n^(log₄3)) = O(n²).
+  - Le foglie sono 3^(log₄n) = n^(log₄3), meno di n.
+- **2T(n/2) + 1**: i livelli costano 1, 2, 4, …, n e la somma 1 + 2 + … + n fa 2n − 1.
+
+In sintesi:
+- costi dei livelli che **crescono** → domina l'ultimo livello;
+- costi **uguali** → costo di un livello × numero di livelli (Merge Sort);
+- costi che **calano** → domina il primo livello.
+
+## 10. Metodo della sostituzione (induzione)
+
+Si "indovina" la soluzione, oppure è data dal testo, e la si dimostra per induzione: caso base, poi caso induttivo usando l'ipotesi sui valori più piccoli.
+
+**Merge Sort.** Si vuole dimostrare T(n) ≤ c·n log n.
+- Ipotesi induttiva: T(n/2) ≤ c(n/2)log(n/2).
+- T(n) = 2T(n/2) + c′n ≤ cn(log n − log 2) + c′n = cn log n − cn + c′n ≤ cn log n, se c ≥ c′.
+
+**Torre di Hanoi.** T(n) = 2T(n−1) + 1: due spostamenti di n−1 dischi, più una mossa.
+- Si vuole dimostrare che T(n) = 2ⁿ − 1.
+- Caso base: T(1) = 1 = 2¹ − 1.
+- Caso induttivo: se T(n−1) = 2ⁿ⁻¹ − 1, allora T(n) = 2(2ⁿ⁻¹ − 1) + 1 = 2ⁿ − 1.
+- Quindi Θ(2ⁿ).
+
+**Fibonacci ricorsivo.** T(n) = T(n−1) + T(n−2) + Θ(1).
+- Si intuisce che sia esponenziale, Θ(φⁿ), con φ = (1+√5)/2 (sezione aurea).
+- Si dimostra T(n) ≤ cφⁿ − 1 usando φ² = φ + 1:
+  - cφⁿ⁻¹ + cφⁿ⁻² = cφⁿ⁻²(φ + 1) = cφⁿ⁻²·φ² = cφⁿ;
+  - quindi O(φⁿ). Allo stesso modo si dimostra Ω(φⁿ).
+
+**Visita di un ABR** (preordine, inordine, postordine) con n nodi.
+- Il sottoalbero sinistro ha k nodi, il destro n−k−1. La ricorrenza è:
+  - T(0) = c
+  - T(n) = T(k) + d + T(n−k−1)
+- Si verifica che T(n) = (c+d)n + c:
+  - caso base: T(0) = c;
+  - caso induttivo: (c+d)k + c + d + (c+d)(n−k−1) + c = (c+d)n + c.
+- Quindi la visita costa **Θ(n)**.
+
+## 11. Alberi binari di ricerca (ABR)
+
+**Altezza h** = la distanza massima tra la radice e una foglia. Con un solo nodo h = 0.
+
+Si calcola ricorsivamente, con una visita in postordine:
+
+```
+HeightComp(x):
+    if x == NULL return -1
+    return max(HeightComp(left[x]), HeightComp(right[x])) + 1
+```
+
+| Operazione | Complessità (caso peggiore) |
+|---|---|
+| ricerca di una chiave | O(h) |
+| minimo, massimo | O(h) |
+| successore | O(h) |
+| visita completa | Θ(n) |
+
+- Ricerca, minimo, massimo e successore seguono **un solo cammino**, che scende o sale nell'albero: costano O(h). È la stessa idea della ricerca binaria.
+- La visita tocca **tutti** i nodi: costa Θ(n).
+
+h dipende dalla forma dell'albero. Con le stesse chiavi {1, 4, 5, 10, 16, 17, 21} si possono disegnare ABR alti da 2 (bilanciato) a 6 (tutti in fila). Nell'esercizio delle slide se ne disegna uno di altezza 5.
+
+## 12. Riepilogo degli ordinamenti (11.3)
+
+| Algoritmo | Caso medio | Caso peggiore |
+|---|---|---|
+| Bubble Sort | O(n²) | O(n²) |
+| Insertion Sort | O(n²) | O(n²) |
+| Selection Sort | Θ(n²) | Θ(n²) |
+| Quick Sort | O(n log n) | O(n²) |
+| Merge Sort | O(n log n) | O(n log n) |
+| Counting, Radix, Bucket Sort | lineare | lineare |
+
+- **Teorema:** ogni ordinamento basato su confronti costa **Ω(n log n)** nel caso peggiore. Merge Sort è quindi asintoticamente ottimale: nessun algoritmo dello stesso tipo è più veloce.
+- **Counting, Radix e Bucket Sort** non si basano solo sui confronti, per questo possono essere lineari.
