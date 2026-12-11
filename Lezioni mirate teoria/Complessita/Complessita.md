@@ -1,12 +1,5 @@
 # Complessità computazionale — Programmazione 1
 
-Solo quello che c'è nelle slide del prof. Riccardi:
-- 11.1 Ricerca
-- 11.3 Ordinamento
-- 12.1 Alberi binari di ricerca
-- 10.1 Stack
-- esercitazione 13.1 Esercizi Complessità ABR
-
 ## Indice
 
 - [1. Che cos'è T(n)](#1-che-cosè-tn)
