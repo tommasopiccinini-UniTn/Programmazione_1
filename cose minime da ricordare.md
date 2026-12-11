@@ -54,11 +54,9 @@ Escono meno:
 | T(N−1) + N | N | N, N−1, N−2… (somma ≈ N²/2) | **O(N²)** (InsertSort) |
 | 2T(N−1) + c | N | c, 2c, 4c… (raddoppia per N livelli) | **O(2ᴺ)** (Hanoi, Fibonacci ricorsivo) |
 
-## InsertSort e MergeSort
+## Ordinamenti
 
-| Algoritmo | Come funziona | Migliore | Peggiore |
-|---|---|---|---|
-| **InsertSort** | Come le carte in mano: la parte sinistra è già ordinata, prendi il prossimo elemento e lo fai scorrere a sinistra fino al suo posto | **O(N)**, array già ordinato | **O(N²)**, array ordinato al contrario |
-| **MergeSort** | Dividi a metà fino a pezzi da 1, poi fondi a due a due prendendo ogni volta il più piccolo dei due primi | **O(N log N)** | **O(N log N)**: sempre, divide e fonde comunque tutto |
-
-Esempio di InsertSort: `[6, 1, -1]` → `[1, 6, -1]` → `[-1, 1, 6]`
+| | Migliore | Peggiore |
+|---|---|---|
+| **InsertSort** (carte in mano) | O(N), già ordinato | O(N²), ordinato al contrario |
+| **MergeSort** (dividi a metà e fondi) | O(N log N) | O(N log N), sempre |
