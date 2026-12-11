@@ -7,6 +7,30 @@ Solo quello che c'è nelle slide del prof. Riccardi:
 - 10.1 Stack
 - esercitazione 13.1 Esercizi Complessità ABR
 
+## Indice
+
+- [1. Che cos'è T(n)](#1-che-cosè-tn)
+- [2. Classi di complessità](#2-classi-di-complessità)
+- [3. Caso peggiore, medio, migliore](#3-caso-peggiore-medio-migliore)
+- [4. Notazioni O, Ω, Θ](#4-notazioni-o-ω-θ)
+   - [Esempi delle slide](#esempi-delle-slide)
+- [5. Quanto n si riesce a gestire](#5-quanto-n-si-riesce-a-gestire)
+- [6. Ricerca](#6-ricerca)
+   - [Ricerca sequenziale, array non ordinato](#ricerca-sequenziale-array-non-ordinato)
+   - [Ricerca sequenziale, array ordinato](#ricerca-sequenziale-array-ordinato)
+   - [Ricerca binaria (dicotomica)](#ricerca-binaria-dicotomica)
+- [7. Insertion Sort: calcolo diretto di T(n)](#7-insertion-sort-calcolo-diretto-di-tn)
+- [8. Due esercizi di calcolo diretto (13.1)](#8-due-esercizi-di-calcolo-diretto-131)
+   - [Matrice simmetrica](#matrice-simmetrica)
+   - [Selection Sort](#selection-sort)
+- [9. Merge Sort ed equazioni di ricorrenza](#9-merge-sort-ed-equazioni-di-ricorrenza)
+   - [Divide et impera](#divide-et-impera)
+   - [Metodo dell'albero di ricorsione](#metodo-dellalbero-di-ricorsione)
+   - [Esercizi delle slide con l'albero di ricorsione](#esercizi-delle-slide-con-lalbero-di-ricorsione)
+- [10. Metodo della sostituzione (induzione)](#10-metodo-della-sostituzione-induzione)
+- [11. Alberi binari di ricerca (ABR)](#11-alberi-binari-di-ricerca-abr)
+- [12. Riepilogo degli ordinamenti (11.3)](#12-riepilogo-degli-ordinamenti-113)
+
 ## 1. Che cos'è T(n)
 
 **T(n)** è il numero di passi (istruzioni) che un algoritmo esegue, in funzione della taglia **n** dell'input. Si possono misurare anche altre risorse, come la memoria.
