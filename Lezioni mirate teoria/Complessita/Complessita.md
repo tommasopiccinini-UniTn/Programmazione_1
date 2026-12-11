@@ -272,6 +272,26 @@ Quindi **T(n) = 2T(n/2) + Θ(n)**.
 
 ### Metodo dell'albero di ricorsione
 
+> ## ⭐ LA FORMULA UNICA, valida per tutti gli alberi e le catene
+>
+> Per **T(N) = a · T(N/b) + f(N)**:
+>
+> ### T(N) = Σ (da i = 0 a log_b N) di  aⁱ · f(N / bⁱ)
+>
+> - **i** = numero del livello (0 = radice)
+> - **aⁱ** = quanti nodi ci sono al livello i
+> - **f(N / bⁱ)** = quanto costa UN nodo del livello i: nella f, al posto di N metti la dimensione del nodo
+> - **log_b N** = numero di livelli
+>
+> Poi guardi come sono i termini della somma:
+> - **uguali** → costo di un livello × log N (es. 2T(N/2) + N → N log N)
+> - **calano** → domina il primo livello (es. 3T(N/3) + N² → N²)
+> - **crescono** → domina l'ultimo livello (es. 4T(N/2) + N → N²)
+>
+> Le due regole per togliere il log dall'esponente:
+> - **a^(log_a N) = N**, per esempio 2^(log₂N) = N
+> - **a^(b·c) = (a^b)^c**, per esempio 4^(log₂N) = 2^(2·log₂N) = (2^(log₂N))² = N²
+
 Si assume n potenza di 2. I passi sono quattro:
 1. il numero di **foglie**;
 2. il numero di **livelli**;
