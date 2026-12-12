@@ -283,10 +283,24 @@ Quindi **T(n) = 2T(n/2) + Θ(n)**.
 > - **f(N / bⁱ)** = quanto costa UN nodo del livello i: nella f, al posto di N metti la dimensione del nodo
 > - **log_b N** = numero di livelli
 >
-> Poi guardi come sono i termini della somma:
-> - **uguali** → costo di un livello × log N (es. 2T(N/2) + N → N log N)
-> - **calano** → domina il primo livello (es. 3T(N/3) + N² → N²)
-> - **crescono** → domina l'ultimo livello (es. 4T(N/2) + N → N²)
+> ### Come trovo il risultato: guardo il costo dei livelli
+>
+> Il risultato è sempre la **SOMMA** dei costi dei livelli. Moltiplicare per il numero di livelli è solo una scorciatoia, e vale **solo** se i livelli costano tutti uguale.
+>
+> **1. Livelli tutti UGUALI** → costo di un livello × numero di livelli. Qui il log RESTA nel risultato.
+> - 2T(N/2) + N: livello i = 2ⁱ · N/2ⁱ = **N** → N · log N = **Θ(N log N)** (MergeSort)
+> - 4T(N/2) + N²: livello i = 4ⁱ · (N/2ⁱ)² = 4ⁱ · N²/4ⁱ = **N²** → **Θ(N² log N)**
+> - T(N/2) + 1: livello i = 1 · 1 = **1** → 1 · log N = **Θ(log N)** (ricerca binaria)
+>
+> **2. Livelli che CALANO** → NON si moltiplica per log N. Domina il **primo livello**, cioè il costo della radice f(N): le righe sotto aggiungono sempre meno e la somma resta sotto una costante × f(N).
+> - 3T(N/3) + N²: livello i = 3ⁱ · (N/3ⁱ)² = 3ⁱ · N²/9ⁱ = **N²/3ⁱ** → N², N²/3, N²/9, … → **Θ(N²)**
+> - T(N/2) + N: livello i = N/2ⁱ → N, N/2, N/4, … (somma < 2N) → **Θ(N)**
+>
+> **3. Livelli che CRESCONO** → NON si moltiplica per log N. Domina l'**ultimo livello**, cioè il numero di foglie (ogni foglia costa T(1), una costante).
+> - 2T(N/2) + 1: livello i = 2ⁱ → 1, 2, 4, …, N (somma 2N − 1) → foglie 2^(log₂N) = N → **Θ(N)**
+> - 4T(N/2) + N: livello i = 4ⁱ · N/2ⁱ = **2ⁱ·N** → N, 2N, 4N, … → foglie 4^(log₂N) = N² → **Θ(N²)**
+>
+> Per capire in quale caso sei, calcola il costo del livello i: **aⁱ · f(N/bⁱ)**. Se la i sparisce sono uguali; se resta al denominatore calano; se resta al numeratore crescono.
 >
 > Le due regole per togliere il log dall'esponente:
 > - **a^(log_a N) = N**, per esempio 2^(log₂N) = N
