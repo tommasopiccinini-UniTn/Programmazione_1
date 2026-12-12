@@ -36,6 +36,12 @@ Come si legge **T(N) = a·T(N/b) + costo**:
 - costo di un livello = somma dei nodi di quel livello → poi sommi tutti i livelli
 - costanti e base del log non contano: O(2N) = O(N), log₄N → log N
 
+**Come trovo il risultato:**
+- **livelli tutti uguali** → costo di un livello × numero di livelli (es. 4T(N/2) + N² → N² · log N)
+- **livelli diversi** → NON moltiplico per log N, guardo come vanno:
+  - **calano** → domina il **primo** livello = costo della radice (es. 3T(N/3) + N² → N²)
+  - **crescono** → domina l'**ultimo** livello = numero di foglie (es. 2T(N/2) + 1 → N foglie → N)
+
 Escono spesso:
 
 | Ricorrenza | Livelli | Costo dei livelli | Risultato |
