@@ -9,6 +9,18 @@ using namespace std;   // SEMPRE: così scrivo cout, endl senza std::
 cout << x << endl;     // SEMPRE endl alla fine di ogni cout, sennò le stampe escono attaccate
 ```
 
+## Ricorsione: studiare SEMPRE il caso base
+
+Prima di scrivere la ricorsione mi chiedo: **qual è il valore più piccolo possibile?** Quello è il caso base.
+Controllo: la chiamata ricorsiva ci arriva sempre? Altrimenti la ricorsione non finisce.
+
+```cpp
+int pot(int m, int n) {
+    if (n == 0) return 1;          // caso base: m^0 = 1 (NON n==1: pot(m,0) non finirebbe)
+    return m * pot(m, n - 1);
+}
+```
+
 ## Numeri casuali
 
 ```cpp
