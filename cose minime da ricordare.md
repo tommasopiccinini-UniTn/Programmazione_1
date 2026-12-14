@@ -1,5 +1,12 @@
 # Cose minime da ricordare
 
+## SEMPRE, in ogni programma (prova al calcolatore)
+
+```cpp
+#include <iostream>
+using namespace std;   // SEMPRE: così scrivo cout, endl senza std::
+```
+
 ## Numeri casuali
 
 ```cpp
