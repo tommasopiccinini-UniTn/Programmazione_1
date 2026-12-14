@@ -5,6 +5,8 @@
 ```cpp
 #include <iostream>
 using namespace std;   // SEMPRE: così scrivo cout, endl senza std::
+
+cout << x << endl;     // SEMPRE endl alla fine di ogni cout, sennò le stampe escono attaccate
 ```
 
 ## Numeri casuali
