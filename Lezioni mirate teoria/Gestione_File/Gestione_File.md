@@ -58,12 +58,12 @@ fclose(fp);
 Aggiungendo **b** (`"rb"`, `"wb"`, `"ab"`, `"r+b"`, `"w+b"`, `"a+b"`) si hanno le stesse modalità in **binario**.
 
 ## Leggere e scrivere
-| Cosa | Scrittura | Lettura | Fine file / errore |
+| Cosa | Scrittura → cosa torna | Lettura → cosa torna | Fine file / errore |
 |---|---|---|---|
-| un carattere | `fputc(c, fp)` | `fgetc(fp)` | restituisce **EOF** |
-| una stringa | `fputs(s, fp)` | `fgets(s, n, fp)` | `fgets` restituisce **NULL** |
-| dati formattati | `fprintf(fp, "%d", x)` | `fscanf(fp, "%d", &x)` | `fscanf` restituisce meno elementi del previsto (o EOF) |
-| blocchi binari | `fwrite(&x, sizeof(x), n, fp)` | `fread(&x, sizeof(x), n, fp)` | `fread` restituisce meno di n (0 a fine file) |
+| un carattere | `fputc(c, fp)` → il carattere scritto | `fgetc(fp)` → il carattere letto (come `int`) | restituisce **EOF** |
+| una stringa | `fputs(s, fp)` → valore non negativo | `fgets(s, n, fp)` → `s` (la stringa letta) | `fputs` restituisce **EOF**, `fgets` restituisce **NULL** |
+| dati formattati | `fprintf(fp, "%d", x)` → n° di caratteri scritti | `fscanf(fp, "%d", &x)` → n° di elementi letti | `fprintf` negativo; `fscanf` meno elementi del previsto (o EOF) |
+| blocchi binari | `fwrite(&x, sizeof(x), n, fp)` → n° di elementi scritti | `fread(&x, sizeof(x), n, fp)` → n° di elementi letti | restituiscono meno di n (`fread` 0 a fine file) |
 
 ### Caratteri: `fputc` / `fgetc`
 ~~~c
