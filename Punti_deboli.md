@@ -55,3 +55,7 @@
   - Costa O(n).
   - Il calcolo diretto costa O(n²) se xᵏ viene ricalcolato ogni volta.
 - **rand**: vedi "cose minime da ricordare".
+
+## Da riguardare più avanti
+
+- **Sequenze S(n) senza (0,1,2)** (Esercitazione 13.1): ricorrenza S(n) = 3S(n−1) − S(n−3), ragionando sulla prima cifra (1 o 2 → S(n−1) ciascuna; 0 → S(n−1) − S(n−3), cioè tolte le `0 1 2 + resto`). Controllo: S(3) = 26, S(4) = 75.
